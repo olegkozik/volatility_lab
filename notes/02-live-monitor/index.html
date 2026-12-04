@@ -96,7 +96,7 @@
       <p>For each expiration, the script selects the two nearest eligible strikes bracketing the forward price, uses the bid and ask quotes of calls and puts, and interpolates implied volatility to the forward price.</p>
       <p>When two available expirations bracket the 24-hour horizon, the script interpolates total variance (IV² × time to expiration) between them and converts the result back into annualized volatility. If no such pair of expirations is available, the IV of the nearest available expiration is used.</p>
       <p>The chart displays the latest available one-minute IV estimate within each 5-minute or hourly candle. Historical IV data is available from March 10, 2026.</p>
-      <p>To compare IV directly with the forecast, click the <strong>Forward RV</strong> button.</p>
+      <p>To assess how well IV anticipates realized volatility, click the <strong>Forward RV</strong> button. This shifts the RV line 24 hours to the left, aligning the market-implied volatility at each point in time with the actual realized volatility over the following 24 hours.</p>
     </section>
     <section class="article-section" id="errors">
       <h2>Errors — How to Evaluate the Forecast</h2>
