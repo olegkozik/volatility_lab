@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Volatility Forecasting v1.1: calendar features, multi-criteria model selection and walk-forward testing for BTC and ETH.">
+  <meta name="theme-color" content="#101e2b">
+  <link rel="canonical" href="https://volforecast.com/experiments/03-volatility-forecasting-v1.1/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Volatility Lab">
+  <meta property="og:title" content="Volatility Forecasting v1.1 — Calendar Features and Multi-Criteria Model Selection">
+  <meta property="og:description" content="Updated BTC and ETH 24-hour RV forecasts with weekday shares, MAE-focused selection and monthly refitting on test.">
+  <meta property="og:url" content="https://volforecast.com/experiments/03-volatility-forecasting-v1.1/">
+  <meta name="twitter:card" content="summary">
+  <title>Volatility Forecasting v1.1 | Volatility Lab</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <style>
+    .research-paper {max-width:1030px}
+    .paper-head{max-width:900px}
+    .paper-head h1{font-size:clamp(38px,5.2vw,62px);margin:18px 0}
+    .paper-buttons{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 28px}
+    .paper-buttons .btn{padding:10px 15px;font-size:13px;gap:8px}
+    .research-paper .article-meta{margin:26px 0 35px}
+    .draft-disclaimer{font-size:13px;color:#52666e;background:#edf3f1;border:1px solid #d8e5e1;border-radius:10px;padding:12px 15px;max-width:850px}
+    .paper-toc{border:1px solid var(--line);border-radius:14px;padding:19px 22px;background:#fff;margin:30px 0 50px}
+    .paper-toc h2{font-size:15px;margin:0 0 13px}
+    .paper-toc nav{display:flex;flex-wrap:wrap;gap:8px 18px}
+    .paper-toc nav a{font-size:13px;font-weight:650;color:var(--accent-dark);text-decoration:underline;text-decoration-color:#b4c9c5;text-underline-offset:3px}
+    .paper-body{max-width:100%}
+    .paper-body h2{font-size:clamp(25px,3vw,32px);letter-spacing:-.035em;line-height:1.25;margin:63px 0 20px;padding-top:22px;border-top:1px solid var(--line);scroll-margin-top:18px}
+    .paper-body h3{font-size:21px;letter-spacing:-.02em;line-height:1.35;margin:37px 0 14px;scroll-margin-top:18px}
+    .paper-body h4{font-size:18px;line-height:1.4;margin:34px 0 14px;scroll-margin-top:18px}
+    .paper-body p{font-size:15.5px;line-height:1.78;color:#344852;margin:0 0 18px}
+    .paper-body .equation{font-family:Georgia,"Times New Roman",serif;background:#fff;border:1px solid var(--line);border-radius:9px;text-align:center;font-size:21px;padding:14px;margin:8px auto 24px;max-width:370px}
+    .feature-definitions{border:1px solid var(--line);border-radius:12px;padding:9px 19px;background:#fff;margin:0 0 28px}
+    .feature-definitions div{padding:9px 0;border-bottom:1px solid #e8eeeb}
+    .feature-definitions div:last-child{border-bottom:0}
+    .feature-definitions dd{margin:0;font-size:14.5px;color:#344852;line-height:1.7}
+    .paper-table-wrap{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;margin:27px 0 10px}
+    .paper-table{border-collapse:collapse;font-size:13px;min-width:max-content;width:100%;font-variant-numeric:tabular-nums}
+    .paper-table th{white-space:nowrap;font-size:11px;letter-spacing:.02em;text-transform:none}
+    .paper-table td,.paper-table th{padding:11px 13px;white-space:nowrap}
+    .paper-table td:first-child{font-weight:620}
+    .paper-table td:last-child{white-space:normal}
+    .paper-table caption{caption-side:bottom;text-align:left;background:#f8faf8;padding:10px 13px;border-top:1px solid #e6ebe9;font-size:12px;color:#53676d;font-weight:680}
+    .paper-body .table-note{font-size:12px;color:#64757c;margin-top:8px;margin-bottom:25px}
+    .paper-figure{margin:27px 0 34px}
+    .figure-zoom{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;cursor:zoom-in;transition:border-color .15s ease,box-shadow .15s ease}
+    .figure-zoom:hover{border-color:#9ebeb5;box-shadow:0 8px 22px rgba(15,45,46,.07)}
+    .paper-figure img{display:block;width:100%;height:auto;max-width:100%;border-radius:5px}
+    .paper-figure figcaption{font-size:12px;color:#586e75;line-height:1.55;padding-top:8px}
+    .zoom-hint{color:var(--accent)}
+    .interactive-cta{border:1px solid #cde0d8;border-radius:14px;padding:22px;background:#e8f1ed;display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;margin:-9px 0 36px}
+    .interactive-cta strong{font-size:16px}
+    .interactive-cta p{font-size:13px;line-height:1.5;margin:6px 0 0;max-width:580px}
+    .interactive-actions{display:flex;flex-direction:column;gap:9px;min-width:205px}
+    .interactive-actions a{display:block;border-radius:8px;background:#153b3b;color:#fff;padding:9px 12px;font-size:13px;font-weight:700;text-align:center}
+    .interactive-actions a:hover{background:#265b57;color:#fff}
+    .paper-inline-link{text-decoration:underline;text-underline-offset:3px;color:var(--accent-dark)}
+    #image-dialog{max-width:96vw;max-height:96vh;width:calc(100vw - 26px);height:calc(100vh - 26px);padding:12px;border:none;border-radius:12px;background:#eef2f1;color:#1a3036;box-shadow:0 18px 90px rgba(4,20,24,.3)}
+    #image-dialog::backdrop{background:rgba(8,21,25,.83)}
+    .lightbox-controls{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 10px;font-size:13px;font-weight:700}
+    .lightbox-controls a{text-decoration:underline;color:var(--accent-dark)}
+    .lightbox-controls button{background:#102b36;color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit}
+    #image-dialog img{display:block;max-width:100%;width:auto;max-height:calc(96vh - 85px);object-fit:contain;margin:auto}
+    @media(max-width:760px){.paper-toc{margin:26px 0 35px;padding:16px}.paper-body h2{margin-top:44px}.paper-table td,.paper-table th{padding:10px}.paper-buttons{gap:8px}.interactive-cta{padding:17px}.interactive-actions{width:100%}}
+
+    [hidden]{display:none!important}
+    .paper-buttons .btn-pending{background:#e9efed;color:#52666e;border:1px solid #d7e1de;cursor:default;gap:0}
+    .feedback-section{margin:55px 0 0;padding:34px 36px;border:1px solid var(--line);border-radius:16px;background:#fff;scroll-margin-top:28px}
+    .feedback-section h2{font-size:clamp(27px,3.5vw,36px);line-height:1.15;letter-spacing:-.04em;margin:12px 0 16px}
+    .feedback-section p{color:#495d66;line-height:1.75;font-size:15px;max-width:780px}
+    .feedback-section h3{font-size:18px;line-height:1.4;margin:24px 0 9px}
+    .feedback-section ol{padding-left:24px;margin:0 0 20px;color:#495d66;font-size:15px;line-height:1.75}
+    .feedback-section li+li{margin-top:11px}
+    .feedback-actions{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0 25px}
+    .comments-placeholder{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);padding-top:22px;color:#52666e;font-size:13px}
+    .comments-placeholder strong{color:#243b42;font-size:15px}
+    @media(max-width:760px){.feedback-section{padding:24px 20px}.feedback-actions .btn{width:100%}}
+    .calendar-window{display:grid;grid-template-columns:1fr 3fr;overflow:hidden;border-radius:8px;color:white;font-size:clamp(11px,1.6vw,15px);font-weight:700;text-align:center}.calendar-window div{padding:13px 6px;background:#51697b}.calendar-window div+div{background:#a96b2c}.figure-pending{padding:25px;border:1px dashed var(--line);border-radius:12px;background:#fff;color:#60757a;text-align:center;font-size:13px}.paper-table-wrap:focus-visible{outline:2px solid #54aaa4;outline-offset:3px}
+  </style>
+  <!-- Volatility Lab Google Analytics 4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-KSH0YRSKS1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-KSH0YRSKS1');
+
+    // Custom events for the links on Volatility Lab.
+    document.addEventListener('click', function(event) {
+      const target = event.target;
+      const link = target && target.closest ? target.closest('a[href]') : null;
+      if (!link) return;
+      let destination;
+      try {
+        destination = new URL(link.getAttribute('href'), document.baseURI);
+      } catch (_) { return; }
+
+      const path = destination.pathname.toLowerCase();
+      let name = null;
+      if (path.endsWith('/feed.xml')) name = 'rss_click';
+      else if (path.endsWith('.pdf')) name = 'pdf_click';
+      else if (path.endsWith('.xlsx')) name = 'excel_file_click';
+      else if (path.endsWith('/reports/') || path.endsWith('/reports/index.html'))
+        name = 'excel_reports_click';
+      else if (path.includes('/charts/') && path.endsWith('.html'))
+        name = 'interactive_chart_click';
+      else if (path.includes('/experiments/') && destination.hash === '#discussion')
+        name = 'join_discussion_click';
+      else if (link.closest('.feature-card') && path.includes('/experiments/'))
+        name = 'read_experiment_click';
+      else if (destination.hostname === 'github.com' &&
+               path.startsWith('/olegkozik/volatility_forecasting') &&
+               !path.includes('/issues'))
+        name = 'source_code_click';
+
+      if (name && typeof gtag === 'function') {
+        gtag('event', name, { link_url: destination.href });
+      }
+    }, true);
+  </script>
+</head>
+<body>
+<header class="site-header"><div class="container nav"><a href="../../" class="brand"><span class="brand-mark">V<span>·</span>L</span><span>Volatility Lab</span></a><nav aria-label="Main navigation"><a href="../../#experiments">All experiments</a><a href="https://github.com/olegkozik/volatility_forecasting/releases" target="_blank" rel="noopener noreferrer">Releases ↗</a></nav></div></header>
+<main class="article-main container research-paper">
+  <div class="paper-head">
+    <a class="back-link" href="../../">← All experiments</a>
+    <div class="eyebrow accent">03 <span class="sep">/</span> VOLATILITY FORECASTING V1.1 <span class="sep">/</span> REGRESSION <span class="sep">/</span> BTC &amp; ETH</div>
+    <h1>Volatility <em>Forecasting</em> v1.1</h1>
+    <p class="article-lede">Calendar features and multi-criteria model selection for 24-hour realized volatility forecasts.</p>
+    <div class="article-meta"><span>2021–2026 data</span><span>24-hour horizon</span><span>BTC / ETH</span><span>Research note</span></div>
+    <div class="paper-buttons"><span class="btn btn-pending">Source code v1.1 · pending release</span><a class="btn btn-quiet" id="paper-download" href="Research_Note.pdf" target="_blank" rel="noopener noreferrer" hidden>Download PDF ↗</a><span class="btn btn-pending" id="paper-pending">PDF · pending upload</span><a class="btn btn-quiet" href="reports/" target="_blank" rel="noopener noreferrer">Excel reports ↗</a></div>
+    <p class="draft-disclaimer">This research note extends <a class="paper-inline-link" href="../01-volatility-forecasting/">Volatility Forecasting v1.0</a>.</p>
+  </div>
+  <div class="paper-toc"><h2>In this article</h2><nav aria-label="Table of contents"><a href="#abstract">Abstract</a><a href="#calendar">Calendar features</a><a href="#selection">Model selection</a><a href="#validation">Validation results</a><a href="#test">Test</a><a href="#conclusion">Conclusion</a></nav></div>
+  <article class="paper-body">
+<h2 id="abstract">1. Abstract</h2>
+<p>This note extends the <a class="paper-inline-link" href="../01-volatility-forecasting/">first experiment</a> on forecasting 24-hour RV. In this version, MAE becomes the primary measure of forecast accuracy, while RMSE, QLIKE, Bias, and absolute error percentiles characterize differences between models. The discrete day-of-week feature is supplemented with the proportion of hours belonging to each weekday in the forecast window. On validation, LinearSVR MAE decreased by 8.6% for BTC and 10.1% for ETH, while RMSE decreased by 2.7% and 2.8%, respectively. QLIKE decreased by 4.1% for BTC but increased by 2.4% for ETH.</p>
+<h2 id="calendar">2. Calendar Structure of the Forecast Window</h2>
+<p>Analysis of forecast errors in the first experiment revealed characteristic episodes around weekends: the model overestimated future RV before the weekend, and the discrete change in the day-of-week feature produced a jump as Monday began. In the example shown, actual RV changes more smoothly than the forecast.</p>
+<figure class="paper-figure"><div class="figure-pending" id="figure-1-pending">Figure 1 · image pending upload</div><a class="figure-zoom" href="figures/fig1_weekend_errors.png" data-title="Example of forecast errors at the Friday-to-weekend and Sunday-to-Monday transitions." hidden><img src="figures/fig1_weekend_errors.png" alt="Example of forecast errors at the Friday-to-weekend and Sunday-to-Monday transitions." loading="lazy"></a><figcaption>Figure 1. Example of forecast errors at the Friday-to-weekend and Sunday-to-Monday transitions. <span class="zoom-hint" hidden>Click to enlarge.</span></figcaption></figure>
+<p>The binary day-of-week features (DoW) are supplemented with the proportion of time belonging to each weekday in the next 24 hours (Hour). For example, a forecast issued at 18:00 UTC on Friday covers six hours of Friday and 18 hours of Saturday. All other shares are zero; the shares sum to one.</p>
+<figure class="paper-figure"><div class="calendar-window" role="img" aria-label="Friday 6 hours, 25 percent; Saturday 18 hours, 75 percent"><div>Friday · 6 h · 25%</div><div>Saturday · 18 h · 75%</div></div><figcaption>Figure 2. Example window: Friday 18:00 → Saturday 00:00 → Saturday 18:00 UTC.</figcaption></figure>
+<figure class="paper-figure"><div class="figure-pending" id="figure-3-pending">Figure 3 · image pending upload</div><a class="figure-zoom" href="figures/fig3_calendar_forecast.png" data-title="Forecast after adding weekday shares of the future window." hidden><img src="figures/fig3_calendar_forecast.png" alt="Forecast after adding weekday shares of the future window." loading="lazy"></a><figcaption>Figure 3. Forecast after adding weekday shares of the future window. <span class="zoom-hint" hidden>Click to enlarge.</span></figcaption></figure>
+<div class="paper-table-wrap" tabindex="0" role="region" aria-label="Table 1. Model specifications."><table class="paper-table"><caption>Table 1. Model specifications.</caption><thead><tr><th scope="col">Model</th><th scope="col">Features</th></tr></thead><tbody><tr><td>HAR</td><td>rv<sub>1</sub>, rv<sub>7</sub>, rv<sub>30</sub></td></tr>
+<tr><td>HAD</td><td>rv<sub>1</sub>, rv<sub>7</sub>, dvol</td></tr>
+<tr><td>HAR-Calendar</td><td>HAR + DoW + Hour</td></tr>
+<tr><td>HAD-Calendar</td><td>HAD + DoW + Hour</td></tr>
+<tr><td>HAD-X</td><td>HAD + vol<sub>d</sub>, vol<sub>w</sub>, ret<sub>d</sub>, ret<sub>w</sub>, prank<sub>1</sub>, prank<sub>7</sub>, prank<sub>30</sub> + DoW</td></tr>
+<tr><td>HAD-X-Calendar</td><td>HAD-X + Hour</td></tr></tbody></table></div>
+<h2 id="selection">3. Multi-Criteria Hyperparameter Selection</h2>
+<p>The forecast horizon, RV calculation, and walk-forward validation procedure remain unchanged from the <a class="paper-inline-link" href="../01-volatility-forecasting/">first experiment</a>. Previously, QLIKE was minimized subject to RMSE not exceeding its minimum by more than 5%. QLIKE is asymmetric: for an actual RV of 50%, forecasts of 60% and 40% yield values of 0.059 and 0.116, respectively, despite the same absolute error of 10 percentage points (pp). A reduction in QLIKE therefore does not necessarily imply a reduction in MAE.</p>
+<p>For LinearSVR, the metric optima differ. In the BTC grid examined, the minima of MAE, RMSE, and QLIKE occurred at approximately ε = 0.04, 0.145, and 0.2, respectively. The effect of C at a fixed ε was considerably weaker. Optimizing one metric can worsen the others.</p>
+<p>The tolerances in the current configuration are 2.5% for MAE, 1% for RMSE, and 0.5 pp for |Bias|. In the saved tuning report, these tolerances are measured from the independently attained validation minima within the search grid. Among admissible configurations, the one with the lowest QLIKE is selected. If none are admissible, the sum of normalized exceedances is minimized.</p>
+<p>MAE, RMSE, and Bias are expressed in percentage points of annualized volatility. Median AE, P90, and P95 are the 50th, 90th, and 95th percentiles of absolute error. Bias is the mean of forecast minus actual RV.</p>
+<h3 id="validation">3.1. Validation Results after Hyperparameter Tuning</h3>
+<div class="paper-table-wrap" tabindex="0" role="region" aria-label="Table 2. Results of the first experiment with additional metrics."><table class="paper-table"><caption>Table 2. Results of the first experiment with additional metrics.</caption><thead><tr><th scope="col">Asset</th><th scope="col">Algorithm</th><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">RMSE</th><th scope="col">Bias</th><th scope="col">Median AE</th><th scope="col">P90</th><th scope="col">P95</th><th scope="col">QLIKE</th></tr></thead><tbody><tr><td>BTC</td><td>OLS</td><td>HAR</td><td>13.69</td><td>20.50</td><td>2.44</td><td>9.90</td><td>28.26</td><td>36.12</td><td>0.3393</td></tr>
+<tr><td>BTC</td><td>LinearSVR</td><td>HAD-X</td><td>12.41</td><td>18.85</td><td>1.76</td><td>9.04</td><td>24.90</td><td>33.67</td><td>0.2819</td></tr>
+<tr><td>ETH</td><td>OLS</td><td>HAR</td><td>15.62</td><td>25.67</td><td>0.53</td><td>10.57</td><td>31.81</td><td>42.69</td><td>0.3375</td></tr>
+<tr><td>ETH</td><td>LinearSVR</td><td>HAD-X</td><td>15.17</td><td>24.17</td><td>2.50</td><td>11.58</td><td>27.49</td><td>28.09</td><td>0.2729</td></tr></tbody></table></div>
+<div class="paper-table-wrap" tabindex="0" role="region" aria-label="Table 3. Results of the updated version with weekday shares."><table class="paper-table"><caption>Table 3. Results of the updated version with weekday shares.</caption><thead><tr><th scope="col">Asset</th><th scope="col">Algorithm</th><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">RMSE</th><th scope="col">Bias</th><th scope="col">Median AE</th><th scope="col">P90</th><th scope="col">P95</th><th scope="col">QLIKE</th></tr></thead><tbody><tr><td>BTC</td><td>OLS</td><td>HAR-Calendar</td><td>12.28</td><td>18.85</td><td>2.38</td><td>9.14</td><td>23.77</td><td>33.06</td><td>0.2734</td></tr>
+<tr><td>BTC</td><td>OLS</td><td>HAD-Calendar</td><td><strong>11.07</strong></td><td>18.46</td><td>−1.36</td><td>7.19</td><td>23.00</td><td>33.68</td><td>0.3027</td></tr>
+<tr><td>BTC</td><td>LinearSVR</td><td>HAD-X-Calendar</td><td>11.34</td><td><strong>18.35</strong></td><td>−0.44</td><td>7.63</td><td>23.75</td><td>33.48</td><td><strong>0.2704</strong></td></tr>
+<tr><td>ETH</td><td>OLS</td><td>HAR-Calendar</td><td>14.12</td><td>24.26</td><td>0.52</td><td>9.56</td><td>27.76</td><td>38.75</td><td>0.2959</td></tr>
+<tr><td>ETH</td><td>OLS</td><td>HAD-Calendar</td><td><strong>13.34</strong></td><td>23.76</td><td>−1.87</td><td>8.59</td><td>26.66</td><td>38.68</td><td>0.3251</td></tr>
+<tr><td>ETH</td><td>LinearSVR</td><td>HAD-Calendar</td><td>13.64</td><td><strong>23.50</strong></td><td>−0.19</td><td>9.68</td><td>25.44</td><td>37.06</td><td><strong>0.2794</strong></td></tr></tbody></table></div>
+<figure class="paper-figure"><div class="figure-pending" id="figure-4-pending">Figure 4 · image pending upload</div><a class="figure-zoom" href="figures/fig4_validation_metrics.png" data-title="Metrics relative to LinearSVR in Table 2. Light bars represent the first version; darker bars represent the updated version." hidden><img src="figures/fig4_validation_metrics.png" alt="Metrics relative to LinearSVR in Table 2. Light bars represent the first version; darker bars represent the updated version." loading="lazy"></a><figcaption>Figure 4. Metrics relative to LinearSVR in Table 2. Light bars represent the first version; darker bars represent the updated version. <span class="zoom-hint" hidden>Click to enlarge.</span></figcaption></figure>
+<p><strong>Results.</strong> MAE and RMSE improved for both assets, but LinearSVR QLIKE and P95 increased for ETH.</p>
+<h2 id="test">4. Test</h2>
+<p>In the first experiment, models were trained once before the test period. In this version, an expanding-window walk-forward procedure is used, as in validation. Models are refitted monthly using all data available at the time of training and produce forecasts for the following calendar month.</p>
+<p>Version 1: forecasts from the original LinearSVR and OLS HAR models in the first experiment (OLS without calendar features).</p>
+<p>Version 1.1: both algorithms use calendar features DoW and Hour. For BTC, LinearSVR retains the extended set of market features, whereas the more compact HAD-Calendar specification is preferred for ETH.</p>
+<div class="paper-table-wrap" tabindex="0" role="region" aria-label="Table 4. Forecast errors on common test hours before and after the model updates."><table class="paper-table"><caption>Table 4. Forecast errors on common test hours before and after the model updates.</caption><thead><tr><th scope="col">Asset</th><th scope="col">Algorithm</th><th scope="col">Version</th><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">RMSE</th><th scope="col">Bias</th><th scope="col">Median AE</th><th scope="col">P90</th><th scope="col">P95</th><th scope="col">QLIKE</th></tr></thead><tbody><tr><td>BTC</td><td>OLS</td><td>1</td><td>HAR</td><td>9.17</td><td>12.95</td><td>1.49</td><td>6.41</td><td>20.68</td><td>26.03</td><td>0.2105</td></tr>
+<tr><td>BTC</td><td>OLS</td><td>1.1</td><td>HAR-Calendar</td><td>7.55</td><td>10.94</td><td>1.38</td><td>5.89</td><td>13.89</td><td>19.12</td><td>0.1356</td></tr>
+<tr><td>BTC</td><td>OLS</td><td>1.1</td><td>HAD-Calendar</td><td><strong>6.88</strong></td><td>10.92</td><td>−1.67</td><td>4.73</td><td>13.43</td><td>19.85</td><td>0.1493</td></tr>
+<tr><td>BTC</td><td>LinearSVR</td><td>1</td><td>HAD-X</td><td>8.05</td><td>11.22</td><td>1.86</td><td>6.47</td><td>15.38</td><td>19.45</td><td>0.1518</td></tr>
+<tr><td>BTC</td><td>LinearSVR</td><td>1.1</td><td>HAD-X-Calendar</td><td>6.97</td><td><strong>10.62</strong></td><td>−0.22</td><td>5.07</td><td>13.22</td><td>18.56</td><td><strong>0.1317</strong></td></tr>
+<tr><td>ETH</td><td>OLS</td><td>1</td><td>HAR</td><td>12.65</td><td>18.10</td><td>1.06</td><td>8.85</td><td>28.30</td><td>35.60</td><td>0.2155</td></tr>
+<tr><td>ETH</td><td>OLS</td><td>1.1</td><td>HAR-Calendar</td><td>10.97</td><td><strong>16.31</strong></td><td>1.04</td><td>8.15</td><td>21.01</td><td>30.29</td><td><strong>0.1575</strong></td></tr>
+<tr><td>ETH</td><td>OLS</td><td>1.1</td><td>HAD-Calendar</td><td><strong>10.61</strong></td><td>16.36</td><td>−0.41</td><td>7.51</td><td>20.84</td><td>30.77</td><td>0.1601</td></tr>
+<tr><td>ETH</td><td>LinearSVR</td><td>1</td><td>HAD-X</td><td>12.53</td><td>17.28</td><td>3.69</td><td>10.05</td><td>22.99</td><td>29.88</td><td>0.1741</td></tr>
+<tr><td>ETH</td><td>LinearSVR</td><td>1.1</td><td>HAD-Calendar</td><td>11.64</td><td>16.91</td><td>2.01</td><td>9.15</td><td>20.70</td><td>30.61</td><td>0.1633</td></tr></tbody></table></div>
+<figure class="paper-figure"><div class="figure-pending" id="figure-5-pending">Figure 5 · image pending upload</div><a class="figure-zoom" href="figures/fig5_test_metrics.png" data-title="Test metrics relative to the original LinearSVR in each panel. The dashed line marks 1.00. Light bars represent the first version; darker bars represent the updated version." hidden><img src="figures/fig5_test_metrics.png" alt="Test metrics relative to the original LinearSVR in each panel. The dashed line marks 1.00. Light bars represent the first version; darker bars represent the updated version." loading="lazy"></a><figcaption>Figure 5. Test metrics relative to the original LinearSVR in each panel. The dashed line marks 1.00. Light bars represent the first version; darker bars represent the updated version. <span class="zoom-hint" hidden>Click to enlarge.</span></figcaption></figure>
+<h2 id="conclusion">5. Conclusion</h2>
+<p>On both validation and test, MAE decreased for OLS and LinearSVR for both assets. Among the specifications examined, OLS HAD-Calendar achieved the lowest test MAE: <strong>6.88 pp for BTC and 10.61 pp for ETH.</strong></p>
+<p>Replacing RV₃₀ with DVOL in OLS with calendar features affected the metrics differently. On the BTC test set, MAE decreased by <strong>8.9%</strong>, while QLIKE increased by <strong>10.1%</strong>. For ETH, the trade-off was less pronounced: MAE decreased by <strong>3.3%</strong>, while QLIKE increased by <strong>1.7%</strong>. In both cases, the comparison is with OLS HAR-Calendar.</p>
+<p>For ETH, LinearSVR outperformed both calendar-based OLS specifications in terms of validation RMSE and QLIKE. On the test set, OLS HAR-Calendar achieved the lowest values for these metrics.</p>
+<p>The improvement in test performance reflects the combined changes to the feature set, the hyperparameter selection procedure, and monthly model refitting. The individual contribution of each change was not evaluated separately.</p>
+<p>If MAE is used as the criterion for selecting a model for deployment, <strong>OLS HAD-Calendar</strong> is a candidate for both assets among the configurations examined. For BTC, its MAE advantage over LinearSVR is only <strong>0.09 pp</strong>, while LinearSVR achieves lower RMSE and QLIKE. The final choice for BTC is therefore LinearSVR.</p>
+  </article>
+  <section class="article-cta"><h2>Explore or reproduce the experiment</h2><p>Browse the complete study and interactive charts above, or reproduce the experiment from source. The v1.1 code release, PDF and Excel reports will be linked here as they become available.</p><a class="btn btn-primary" href="https://github.com/olegkozik/volatility_forecasting/releases" target="_blank" rel="noopener noreferrer">Browse releases ↗</a> <a class="btn btn-quiet" href="reports/" target="_blank" rel="noopener noreferrer">Excel reports ↗</a></section>
+  <section class="feedback-section" id="discussion" aria-labelledby="discussion-heading">
+    <div class="eyebrow accent">OPEN REVIEW</div>
+    <h2 id="discussion-heading">Discussion &amp; feedback</h2>
+    <p>Questions, reproducibility checks, potential data leakage, and methodological critiques are welcome. Feel free to share your thoughts below.</p>
+    <script src="https://giscus.app/client.js"
+        data-repo="olegkozik/volatility_lab"
+        data-repo-id="R_kgDOV2X0HA"
+        data-category="Announcements"
+        data-category-id="DIC_kwDOV2X0HM4DLpck"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="preferred_color_scheme"
+        data-lang="en"
+        crossorigin="anonymous"
+        async>
+</script>
+  </section>
+</main>
+<footer class="container footer"><span>© 2026 Volatility Lab</span><a href="../../">Back to all experiments ↑</a></footer>
+<dialog id="image-dialog" aria-label="Expanded research figure"><div class="lightbox-controls"><span id="lightbox-title">Research figure</span><span><a id="lightbox-original" target="_blank" rel="noopener noreferrer">Open full resolution ↗</a> &nbsp; <button type="button" id="lightbox-close">Close ×</button></span></div><img id="lightbox-img" src="" alt=""></dialog>
+<script>
+(function(){
+
+  // PDF button appears automatically when Research_Note.pdf is available.
+  fetch('Research_Note.pdf', {method:'HEAD'}).then(response=>{
+    if(response.ok){
+      document.getElementById('paper-download').hidden=false;
+      document.getElementById('paper-pending').hidden=true;
+    }
+  }).catch(()=>{});
+  document.querySelectorAll('.figure-zoom[hidden]').forEach(link=>{
+    const image=link.querySelector('img');
+    const reveal=()=>{link.hidden=false;link.previousElementSibling.hidden=true;link.parentElement.querySelector('.zoom-hint').hidden=false};
+    image.addEventListener('load',reveal,{once:true});
+    if(image.complete&&image.naturalWidth)reveal();
+    // Hidden lazy images may never load until visible.
+    image.loading='eager';
+  });
+  const dialog=document.getElementById('image-dialog');
+  const img=document.getElementById('lightbox-img');
+  const original=document.getElementById('lightbox-original');
+  const label=document.getElementById('lightbox-title');
+  document.querySelectorAll('.figure-zoom').forEach(link=>{
+    link.addEventListener('click',event=>{
+      if(!dialog.showModal) return;
+      event.preventDefault();
+      img.src=link.getAttribute('href');
+      img.alt=link.getAttribute('data-title')||'Research figure';
+      label.textContent=img.alt;
+      original.href=img.src;
+      dialog.showModal();
+    });
+  });
+  document.getElementById('lightbox-close').addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
+  dialog.addEventListener('close',()=>{img.removeAttribute('src')});
+})();
+</script>
+</body></html>

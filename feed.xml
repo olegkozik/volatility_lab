@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://olegkozik.github.io/volatility_lab/feed.xml" rel="self" type="application/rss+xml" />
     <item>
+      <title>03 — Volatility Forecasting v1.1</title>
+      <link>https://volforecast.com/experiments/03-volatility-forecasting-v1.1/</link>
+      <guid isPermaLink="true">https://volforecast.com/experiments/03-volatility-forecasting-v1.1/</guid>
+      <pubDate>Fri, 04 Dec 2026 09:30:00 GMT</pubDate>
+      <description>Calendar features, multi-criteria model selection and monthly walk-forward testing for BTC and ETH realized volatility forecasts.</description>
+    </item>
+    <item>
       <title>02 — How to Read the Live Monitor</title>
       <link>https://volforecast.com/notes/02-live-monitor/</link>
       <guid isPermaLink="true">https://volforecast.com/notes/02-live-monitor/</guid>
