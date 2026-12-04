@@ -86,7 +86,7 @@
     <section class="article-section" id="rv-and-forecast">
       <h2>Realized Volatility and Forecast</h2>
       <p><strong>RV</strong> — realized volatility over the previous 24 hours, expressed as an annualized percentage. It is calculated using 5-minute candles. For each window, we average five variance estimates — Close/Close, Parkinson, Garman–Klass, Rogers–Satchell, and Yang–Zhang — and take the square root. On the hourly chart, the latest estimate for each completed hour is displayed.</p>
-      <p><strong>Forecast</strong> — the model's estimate of realized volatility over the next 24 hours. The public monitor displays the model selected through a comparative evaluation. Details on the features, training methodology, and test results are provided in the <a href="../../experiments/01-volatility-forecasting/">first experiment</a>.</p>
+      <p><strong>Forecast</strong> — the model's estimate of realized volatility over the next 24 hours. The public monitor displays the model selected through a comparative evaluation. Details on the features, training methodology, and test results are provided in the <a href="../../experiments/03-volatility-forecasting-v1.1/">second experiment</a>.</p>
       <p>The forecast is plotted at the end of the forecast window. For example, a forecast issued today at 12:00 UTC covers the period ending at 12:00 UTC the following day. The orange data point is plotted at that time.</p>
       <p>Once those 24 hours have elapsed, the black RV line will show the realized volatility for the same period, allowing the monitor to calculate the forecast error.</p>
     </section>
